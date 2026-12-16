@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bowling Sintra Sénior — Calendário e Classificação</title>
+<meta name="description" content="Calendário de jornadas e classificação do campeonato Bowling Sintra Sénior.">
+<style>
+:root{
+  --ink:#111; --muted:#5b6470; --line:#111; --bg:#f4f6f8; --card:#fff;
+  --accent:#14507a; --accent-ink:#fff; --win-bg:#e1f3e5; --win-ink:#0b5d1e;
+  --input-bg:#fff8d6; --warn:#b45309;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.4;font-size:17px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header.top{background:var(--accent);color:var(--accent-ink);padding:1.4rem 1rem 1.1rem;text-align:center}
+header.top h1{margin:0;font-size:clamp(1.5rem,5vw,2.2rem);letter-spacing:.01em}
+header.top p{margin:.25rem 0 0;opacity:.9;font-size:.95rem}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid #d5dae0;display:flex;justify-content:center;gap:.25rem;padding:.4rem}
+nav.tabs button{font:inherit;font-weight:700;border:0;background:transparent;color:var(--muted);padding:.55rem 1.2rem;border-radius:.5rem;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+nav.tabs button:focus-visible,.btn:focus-visible,.chip:focus-visible,.link:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:1rem}
+section[hidden]{display:none}
+h2{margin:.2rem 0 .8rem;font-size:1.35rem}
+.meta{color:var(--muted);font-size:.95rem;margin:.2rem 0 1rem}
+.card{background:var(--card);border:1px solid #d5dae0;border-radius:.7rem;padding:1rem;margin-bottom:1rem}
+.card.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+
+/* Tabelas no formato do modelo: contorno grosso, grelha preta, cabeçalho a negrito */
+table{border-collapse:collapse;width:100%;border:2px solid var(--line);background:#fff}
+th,td{border:1px solid var(--line);text-align:center;padding:.5rem .35rem;vertical-align:middle}
+th{font-weight:700;font-size:1.05rem}
+abbr{text-decoration:none}
+table.class th,table.class td{padding:.5rem .25rem}
+table.class td.eq{text-align:left;padding-left:.6rem;font-weight:600}
+table.class td.pts{font-weight:700;font-size:1.1rem}
+table.class tbody tr:first-child td.pos{box-shadow:inset 4px 0 0 #d4a017}
+table.jogos{table-layout:fixed}
+table.jogos col.eq{width:37%} table.jogos col.pn{width:13%}
+table.jogos td.eq{font-size:1rem;overflow-wrap:anywhere}
+table.jogos td.pn{height:2.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+table.jogos td.win{background:var(--win-bg);color:var(--win-ink);font-weight:700}
+table.jogos td.eq.win{background:var(--win-bg)}
+table.jogos td.pn input{width:100%;font:inherit;font-weight:700;text-align:center;border:0;background:var(--input-bg);padding:.4rem 0;min-width:0;-moz-appearance:textfield}
+table.jogos td.pn input::-webkit-outer-spin-button,table.jogos td.pn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+table.jogos td.pn.incompleto input{outline:2px solid var(--warn);outline-offset:-2px}
+table.jogos td.pn.edit{padding:0}
+
+.jhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin-bottom:.6rem}
+.jhead h3{margin:0;font-size:1.2rem}
+.jhead time{color:var(--muted);font-size:.95rem}
+.badge{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:99px;padding:.15rem .6rem;background:var(--accent);color:#fff}
+.badge.done{background:#e5e7eb;color:#374151}
+.pausa{border:2px dashed #9aa4b0;border-radius:.7rem;padding:.8rem 1rem;margin:0 0 1rem;text-align:center;color:var(--muted);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.chip{font:inherit;font-weight:700;font-size:.9rem;text-decoration:none;color:var(--accent);background:#fff;border:1px solid var(--accent);border-radius:99px;padding:.2rem .75rem}
+.chip.next{background:var(--accent);color:#fff}
+.legend{margin-top:1.2rem}
+.legend h3{font-size:1.05rem;margin:0 0 .4rem}
+.legend ul{margin:0;padding-left:1.1rem;columns:2;column-gap:2rem;font-size:.95rem}
+.legend li{break-inside:avoid;margin-bottom:.15rem}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0 .4rem;text-align:center}
+.rules div{border:1px solid #d5dae0;border-radius:.5rem;padding:.5rem;background:#fff}
+.rules strong{display:block;font-size:1.4rem;color:var(--accent)}
+.small{font-size:.9rem;color:var(--muted)}
+footer{max-width:860px;margin:0 auto;padding:1rem 1rem 2.5rem;text-align:center;color:var(--muted);font-size:.9rem}
+.link{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+
+/* barra de edição */
+.editbar{position:sticky;top:3.3rem;z-index:4;background:#fff3cd;border-bottom:2px solid #e0a800;padding:.6rem 1rem;font-size:.92rem}
+.editbar .in{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;justify-content:space-between}
+.editbar .btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.btn{font:inherit;font-weight:700;font-size:.9rem;border-radius:.45rem;border:1px solid #7a5b00;background:#fff;padding:.4rem .8rem;cursor:pointer}
+.btn.primary{background:#14507a;border-color:#14507a;color:#fff}
+
+@media (max-width:520px){
+  body{font-size:16px}
+  main{padding:.6rem}
+  .card{padding:.7rem}
+  table.class th,table.class td{padding:.4rem .1rem;font-size:.9rem}
+  table.class td.eq{padding-left:.35rem}
+  .legend ul{columns:1}
+  .rules strong{font-size:1.2rem}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  nav.tabs,.editbar,footer,.chips,header.top p{display:none!important}
+  header.top{background:#fff;color:#000;padding:0 0 .5rem}
+  section[hidden]{display:block!important}
+  .card{border:0;padding:0;break-inside:avoid;box-shadow:none!important}
+  #sec-calendario{break-before:page}
+  main{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Bowling Sintra Sénior</h1>
+  <p>Calendário e classificação · 11 jornadas · 12 equipas</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Secções">
+  <button role="tab" id="tab-classificacao" aria-controls="sec-classificacao" aria-selected="true">Classificação</button>
+  <button role="tab" id="tab-calendario" aria-controls="sec-calendario" aria-selected="false">Calendário</button>
+</nav>
+
+<div class="editbar" id="editbar" hidden>
+  <div class="in">
+    <span><strong>Modo de edição.</strong> Escreva os pinos nas células amarelas; fica guardado como rascunho <em>neste browser</em>. No fim, exporte e substitua o ficheiro <code>resultados.js</code> no alojamento.</span>
+    <span class="btns">
+      <button class="btn primary" id="btn-export" type="button">Exportar resultados.js</button>
+      <button class="btn" id="btn-discard" type="button">Descartar rascunho</button>
+      <button class="btn" id="btn-exit" type="button">Sair da edição</button>
+    </span>
+  </div>
+</div>
+
+<main>
+  <section id="sec-classificacao" role="tabpanel" aria-labelledby="tab-classificacao">
+    <h2>Classificação</h2>
+    <p class="meta" id="meta-class"></p>
+    <div class="card">
+      <table class="class" id="tab-class">
+        <thead><tr><th scope="col">Pos.</th><th scope="col">Equipa</th><th scope="col"><abbr title="Jogos">J</abbr></th><th scope="col"><abbr title="Vitórias">V</abbr></th><th scope="col"><abbr title="Empates">E</abbr></th><th scope="col"><abbr title="Derrotas">D</abbr></th><th scope="col">Pinos</th><th scope="col">Pts</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="rules" aria-label="Pontuação">
+        <div><strong>3</strong>Vitória</div><div><strong>2</strong>Empate</div><div><strong>0</strong>Derrota</div>
+      </div>
+      <p class="small">Ganha o jogo a equipa que derrubar mais pinos; pinos iguais = empate. Em caso de igualdade de pontos na classificação, fica à frente a equipa com mais pinos derrubados.</p>
+      <div class="legend"><h3>Equipas participantes</h3><ul id="legend"></ul></div>
+    </div>
+  </section>
+
+  <section id="sec-calendario" role="tabpanel" aria-labelledby="tab-calendario" hidden>
+    <h2>Calendário e resultados</h2>
+    <p class="meta">Jogos às quintas-feiras · 14 de janeiro a 1 de abril de 2027 (pausa na semana da Páscoa).</p>
+    <div class="chips" id="chips" aria-label="Ir para a jornada"></div>
+    <div id="jornadas"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Bowling Sintra Sénior</p>
+  <p><button class="link" id="btn-edit" type="button">Área da organização</button></p>
+</footer>
+
+<script src="resultados.js"></script>
+<script>
+(function(){
+'use strict';
+var EQUIPAS=[
+ {
+  "curto": "SOLAMI",
+  "completo": "SOLAMI"
+ },
+ {
+  "curto": "URPITMA",
+  "completo": "URPITMA"
+ },
+ {
+  "curto": "CCRPI Maceira",
+  "completo": "CCRPI Maceira"
+ },
+ {
+  "curto": "Os Sabuguenses",
+  "completo": "Os Sabuguenses"
+ },
+ {
+  "curto": "FDBC",
+  "completo": "FDBC"
+ },
+ {
+  "curto": "CSPAMMM",
+  "completo": "CSP Algueirão Mem Martins Mercês"
+ },
+ {
+  "curto": "Fênix One",
+  "completo": "Fênix One"
+ },
+ {
+  "curto": "Residência S.J. Deus",
+  "completo": "Residência São João de Deus"
+ },
+ {
+  "curto": "CS Morelena",
+  "completo": "Centro Social Morelena"
+ },
+ {
+  "curto": "Os Avós",
+  "completo": "Liga “Os Avós”"
+ },
+ {
+  "curto": "CSPSJ Lampas",
+  "completo": "CSP São João Lampas"
+ },
+ {
+  "curto": "Q. Essência",
+  "completo": "Associação Quinta Essência"
+ }
+];
+var JORNADAS=[{"n": 1, "data": "2027-01-14", "jogos": [["SOLAMI", "URPITMA"], ["CCRPI Maceira", "Os Sabuguenses"], ["FDBC", "CSPAMMM"], ["Fênix One", "Residência S.J. Deus"], ["CS Morelena", "Os Avós"], ["CSPSJ Lampas", "Q. Essência"]]}, {"n": 2, "data": "2027-01-21", "jogos": [["CCRPI Maceira", "SOLAMI"], ["CSPAMMM", "URPITMA"], ["Os Sabuguenses", "Fênix One"], ["Os Avós", "FDBC"], ["Residência S.J. Deus", "CSPSJ Lampas"], ["Q. Essência", "CS Morelena"]]}, {"n": 3, "data": "2027-01-28", "jogos": [["SOLAMI", "CSPAMMM"], ["Fênix One", "CCRPI Maceira"], ["URPITMA", "Os Avós"], ["CSPSJ Lampas", "Os Sabuguenses"], ["FDBC", "Q. Essência"], ["CS Morelena", "Residência S.J. Deus"]]}, {"n": 4, "data": "2027-02-04", "jogos": [["Fênix One", "SOLAMI"], ["Os Avós", "CSPAMMM"], ["CCRPI Maceira", "CSPSJ Lampas"], ["Q. Essência", "URPITMA"], ["Os Sabuguenses", "CS Morelena"], ["Residência S.J. Deus", "FDBC"]]}, {"n": 5, "data": "2027-02-11", "jogos": [["SOLAMI", "Os Avós"], ["CSPSJ Lampas", "Fênix One"], ["CSPAMMM", "Q. Essência"], ["CS Morelena", "CCRPI Maceira"], ["URPITMA", "Residência S.J. Deus"], ["FDBC", "Os Sabuguenses"]]}, {"n": 6, "data": "2027-02-18", "jogos": [["CSPSJ Lampas", "SOLAMI"], ["Q. Essência", "Os Avós"], ["Fênix One", "CS Morelena"], ["Residência S.J. Deus", "CSPAMMM"], ["CCRPI Maceira", "FDBC"], ["Os Sabuguenses", "URPITMA"]]}, {"n": 7, "data": "2027-02-25", "jogos": [["SOLAMI", "Q. Essência"], ["CS Morelena", "CSPSJ Lampas"], ["Os Avós", "Residência S.J. Deus"], ["FDBC", "Fênix One"], ["CSPAMMM", "Os Sabuguenses"], ["URPITMA", "CCRPI Maceira"]]}, {"n": 8, "data": "2027-03-04", "jogos": [["CS Morelena", "SOLAMI"], ["Residência S.J. Deus", "Q. Essência"], ["CSPSJ Lampas", "FDBC"], ["Os Sabuguenses", "Os Avós"], ["Fênix One", "URPITMA"], ["CCRPI Maceira", "CSPAMMM"]]}, {"n": 9, "data": "2027-03-11", "jogos": [["SOLAMI", "Residência S.J. Deus"], ["FDBC", "CS Morelena"], ["Q. Essência", "Os Sabuguenses"], ["URPITMA", "CSPSJ Lampas"], ["Os Avós", "CCRPI Maceira"], ["CSPAMMM", "Fênix One"]]}, {"n": 10, "data": "2027-03-18", "jogos": [["FDBC", "SOLAMI"], ["Os Sabuguenses", "Residência S.J. Deus"], ["CS Morelena", "URPITMA"], ["CCRPI Maceira", "Q. Essência"], ["CSPSJ Lampas", "CSPAMMM"], ["Fênix One", "Os Avós"]]}, {"n": 11, "data": "2027-04-01", "jogos": [["SOLAMI", "Os Sabuguenses"], ["URPITMA", "FDBC"], ["Residência S.J. Deus", "CCRPI Maceira"], ["CSPAMMM", "CS Morelena"], ["Q. Essência", "Fênix One"], ["Os Avós", "CSPSJ Lampas"]]}];
+var PAUSAS=[{"depoisDe": 10, "texto": "Pausa — 25 de março de 2027 · Semana da Páscoa (Domingo de Páscoa: 28 de março)"}];
+
+
+var KEY='bowling-sintra-senior:rascunho';
+var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var published=(window.RESULTADOS&&typeof window.RESULTADOS==='object')?window.RESULTADOS:{};
+var edit=false, results=clone(published);
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function isNum(v){return typeof v==='number'&&isFinite(v)&&v>=0&&Math.floor(v)===v;}
+function valid(r){return Array.isArray(r)&&isNum(r[0])&&isNum(r[1]);}
+function fdata(iso){var p=iso.split('-').map(Number);var d=new Date(p[0],p[1]-1,p[2]);return DIAS[d.getDay()]+', '+p[2]+' de '+MESES[p[1]-1]+' de '+p[0];}
+function hojeISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmt(n){return n.toLocaleString('pt-PT');}
+function h(tag,attrs){
+  var e=document.createElement(tag);
+  if(attrs)for(var k in attrs){
+    if(k==='class')e.className=attrs[k];
+    else if(k==='text')e.textContent=attrs[k];
+    else e.setAttribute(k,attrs[k]);
+  }
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==='string'?document.createTextNode(c):c);}
+  return e;
+}
+
+var JOGOS=[]; var gid=0;
+JORNADAS.forEach(function(j){j.jogos=j.jogos.map(function(g){gid++;var o={id:gid,j:j.n,casa:g[0],fora:g[1]};JOGOS.push(o);return o;});});
+var FULL={}; EQUIPAS.forEach(function(e){FULL[e.curto]=e.completo;});
+
+/* ---------- classificação ---------- */
+function calcular(){
+  var t={};
+  EQUIPAS.forEach(function(e){t[e.curto]={nome:e.curto,J:0,V:0,E:0,D:0,P:0,Pts:0};});
+  JOGOS.forEach(function(g){
+    var r=results[g.id]; if(!valid(r))return;
+    [[g.casa,r[0],r[1]],[g.fora,r[1],r[0]]].forEach(function(x){
+      var s=t[x[0]]; s.J++; s.P+=x[1];
+      if(x[1]>x[2]){s.V++;s.Pts+=3;} else if(x[1]===x[2]){s.E++;s.Pts+=2;} else {s.D++;}
+    });
+  });
+  var arr=Object.keys(t).map(function(k){return t[k];});
+  arr.sort(function(a,b){return b.Pts-a.Pts||b.P-a.P||a.nome.localeCompare(b.nome,'pt');});
+  var pos=0;
+  arr.forEach(function(s,i){
+    if(i>0&&arr[i-1].Pts===s.Pts&&arr[i-1].P===s.P)s.pos=arr[i-1].pos; else s.pos=i+1;
+  });
+  return arr;
+}
+function renderClass(){
+  var tb=document.querySelector('#tab-class tbody'); tb.textContent='';
+  calcular().forEach(function(s){
+    tb.appendChild(h('tr',null,
+      h('td',{class:'pos',text:String(s.pos)}),
+      h('td',{class:'eq',text:s.nome,title:FULL[s.nome]}),
+      h('td',{text:String(s.J)}),h('td',{text:String(s.V)}),h('td',{text:String(s.E)}),h('td',{text:String(s.D)}),
+      h('td',{text:fmt(s.P)}),h('td',{class:'pts',text:String(s.Pts)})));
+  });
+  var feitos=JOGOS.filter(function(g){return valid(results[g.id]);}).length;
+  var hoje=hojeISO(), prox=JORNADAS.filter(function(j){return j.data>=hoje;})[0];
+  var txt='Jogos realizados: '+feitos+' de '+JOGOS.length+'.';
+  if(prox)txt+=' Próxima jornada: '+prox.n+'.ª — '+fdata(prox.data)+'.'; else txt+=' Competição terminada.';
+  document.getElementById('meta-class').textContent=txt;
+}
+
+/* ---------- calendário ---------- */
+function marcar(tr,g){
+  var r=results[g.id]||[null,null], ok=valid(r);
+  var tds=tr.children;
+  var wc=ok&&r[0]>r[1], wf=ok&&r[1]>r[0];
+  tds[0].classList.toggle('win',wc); tds[1].classList.toggle('win',wc);
+  tds[2].classList.toggle('win',wf); tds[3].classList.toggle('win',wf);
+  var part=!ok&&(isNum(r[0])||isNum(r[1]));
+  tds[1].classList.toggle('incompleto',part); tds[2].classList.toggle('incompleto',part);
+}
+function celulaPinos(g,lado,tr){
+  var td=h('td',{class:'pn'+(edit?' edit':'')});
+  var v=(results[g.id]||[null,null])[lado];
+  if(edit){
+    var inp=h('input',{type:'number',min:'0',step:'1',inputmode:'numeric','aria-label':'Pinos '+(lado===0?g.casa:g.fora)+' (jogo '+g.id+')'});
+    inp.value=isNum(v)?v:'';
+    inp.addEventListener('input',function(){
+      var r=results[g.id]||[null,null]; r=[r[0],r[1]];
+      var s=inp.value.trim(); r[lado]=(s===''||isNaN(Number(s))||Number(s)<0)?null:Math.floor(Number(s));
+      if(r[0]==null&&r[1]==null)delete results[g.id]; else results[g.id]=r;
+      guardar(); marcar(tr,g); renderClass(); estadoJornada(g.j);
+    });
+    td.appendChild(inp);
+  } else if(isNum(v)){ td.textContent=String(v); }
+  return td;
+}
+function linha(g){
+  var tr=h('tr',null,h('td',{class:'eq',text:g.casa,title:FULL[g.casa]}));
+  tr.appendChild(celulaPinos(g,0,tr)); tr.appendChild(celulaPinos(g,1,tr));
+  tr.appendChild(h('td',{class:'eq',text:g.fora,title:FULL[g.fora]}));
+  marcar(tr,g); return tr;
+}
+function estadoJornada(n){
+  var j=JORNADAS[n-1], b=document.getElementById('badge-'+n); if(!b)return;
+  var feitos=j.jogos.filter(function(g){return valid(results[g.id]);}).length;
+  var hoje=hojeISO();
+  b.hidden=false; b.className='badge';
+  if(feitos===j.jogos.length){b.textContent='Concluída';b.classList.add('done');}
+  else if(j===proxima){b.textContent='Próxima jornada';}
+  else if(feitos>0){b.textContent=feitos+'/'+j.jogos.length+' jogos';b.classList.add('done');}
+  else b.hidden=true;
+}
+var proxima=null;
+function renderCal(){
+  var hoje=hojeISO();
+  proxima=JORNADAS.filter(function(j){return j.data>=hoje;})[0]||null;
+  var wrap=document.getElementById('jornadas'); wrap.textContent='';
+  var chips=document.getElementById('chips'); chips.textContent='';
+  JORNADAS.forEach(function(j){
+    chips.appendChild(h('a',{class:'chip'+(j===proxima?' next':''),href:'#jornada-'+j.n,text:j.n+'.ª'}));
+    var tb=h('tbody'); j.jogos.forEach(function(g){tb.appendChild(linha(g));});
+    var tbl=h('table',{class:'jogos'},
+      h('colgroup',null,h('col',{class:'eq'}),h('col',{class:'pn'}),h('col',{class:'pn'}),h('col',{class:'eq'})),
+      h('thead',null,h('tr',null,h('th',{scope:'col',text:'CASA'}),h('th',{scope:'col'},h('span',{class:'sr',text:'Pinos da casa'})),h('th',{scope:'col'},h('span',{class:'sr',text:'Pinos de fora'})),h('th',{scope:'col',text:'FORA'}))),
+      tb);
+    var card=h('article',{class:'card'+(j===proxima?' next':''),id:'jornada-'+j.n},
+      h('div',{class:'jhead'},h('h3',{text:j.n+'.ª Jornada'}),h('time',{datetime:j.data,text:fdata(j.data)}),h('span',{id:'badge-'+j.n,hidden:''})),
+      tbl);
+    wrap.appendChild(card);
+    estadoJornada(j.n);
+    PAUSAS.forEach(function(p){ if(p.depoisDe===j.n)wrap.appendChild(h('div',{class:'pausa',text:p.texto})); });
+  });
+}
+function renderLegend(){
+  var ul=document.getElementById('legend'); ul.textContent='';
+  EQUIPAS.forEach(function(e){ul.appendChild(h('li',null,h('strong',{text:e.curto}),(e.curto===e.completo?'':' — '+e.completo)));});
+}
+
+/* ---------- edição ---------- */
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(results));}catch(e){}}
+function lerRascunho(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function limparRascunho(){try{localStorage.removeItem(KEY);}catch(e){}}
+function setEdit(on){
+  edit=on;
+  if(on){var d=lerRascunho(); results=d&&typeof d==='object'?d:clone(published);}
+  else results=clone(published);
+  document.getElementById('editbar').hidden=!on;
+  document.getElementById('btn-edit').textContent=on?'Voltar à vista pública':'Área da organização';
+  renderAll();
+  if(on)document.getElementById('tab-calendario').click();
+}
+function exportar(){
+  var ids=Object.keys(results).map(Number).filter(function(id){return valid(results[id]);}).sort(function(a,b){return a-b;});
+  var porJogo={}; JOGOS.forEach(function(g){porJogo[g.id]=g;});
+  var out='// Resultados do Bowling Sintra Sénior\n// Formato:  número do jogo: [pinos da equipa da casa, pinos da equipa de fora]\nwindow.RESULTADOS = {\n';
+  ids.forEach(function(id){var g=porJogo[id];if(!g)return;out+='  '+id+': ['+results[id][0]+', '+results[id][1]+'],  // '+g.j+'.ª jornada: '+g.casa+' vs '+g.fora+'\n';});
+  out+='};\n';
+  var blob=new Blob([out],{type:'text/javascript;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='resultados.js';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+document.getElementById('btn-edit').addEventListener('click',function(){setEdit(!edit);});
+document.getElementById('btn-exit').addEventListener('click',function(){setEdit(false);});
+document.getElementById('btn-export').addEventListener('click',exportar);
+document.getElementById('btn-discard').addEventListener('click',function(){
+  if(confirm('Descartar o rascunho deste browser e voltar aos resultados publicados?')){limparRascunho();results=clone(published);renderAll();}
+});
+
+/* ---------- separadores ---------- */
+var tabs=['classificacao','calendario'];
+function showTab(name){
+  tabs.forEach(function(t){
+    var on=t===name;
+    document.getElementById('sec-'+t).hidden=!on;
+    document.getElementById('tab-'+t).setAttribute('aria-selected',on?'true':'false');
+  });
+}
+tabs.forEach(function(t){document.getElementById('tab-'+t).addEventListener('click',function(){showTab(t);if(history.replaceState)history.replaceState(null,'','#'+t);window.scrollTo(0,0);});});
+function renderAll(){renderClass();renderCal();}
+
+renderLegend(); renderAll();
+var hash=location.hash.replace('#','');
+if(hash==='editar'){setEdit(true);}
+else if(hash==='calendario'||hash.indexOf('jornada-')===0){showTab('calendario');var el=document.getElementById(hash);if(el)el.scrollIntoView();}
+})();
+</script>
+</body>
+</html>
